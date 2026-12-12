@@ -1,0 +1,10 @@
+{
+  "indexes": [
+    { "collectionGroup": "fish", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "ownerId", "order": "ASCENDING" }] },
+    { "collectionGroup": "fish", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "aquariumId", "order": "ASCENDING" }] },
+    { "collectionGroup": "aquariums", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "biomeId", "order": "ASCENDING" }] },
+    { "collectionGroup": "orders", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "userId", "order": "ASCENDING" }, { "fieldPath": "createdAt", "order": "DESCENDING" }] },
+    { "collectionGroup": "reservations", "queryScope": "COLLECTION", "fields": [{ "fieldPath": "status", "order": "ASCENDING" }, { "fieldPath": "expiresAt", "order": "ASCENDING" }] }
+  ],
+  "fieldOverrides": []
+}

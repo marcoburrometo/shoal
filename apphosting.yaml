@@ -1,0 +1,5 @@
+# Production settings are configured separately; no secrets here.
+runConfig:
+  cpu: 1
+  memoryMiB: 512
+  maxInstances: 2
