@@ -1,6 +1,6 @@
-import { getStore, publicAquarium } from "@/server/store";
+import { market } from "@/server/market";
+import { publicAquarium } from "@/server/store";
 
-export function GET() {
-  const list = [...getStore().aquariums.values()].filter((a) => a.status === "active").map(publicAquarium);
-  return Response.json({ aquariums: list });
+export async function GET() {
+  return Response.json({ aquariums: (await market().listAquariums()).map(publicAquarium) });
 }

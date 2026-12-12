@@ -41,21 +41,38 @@ export function createDemoFish(now: number): FishRecord[] {
   });
 }
 
+export function addFishRecord(world: World, f: FishRecord) {
+  const sp = getSpecies(f.speciesId);
+  return spawnFish(world, f.id, f.seed, {
+    speciesId: f.speciesId,
+    schooling: sp.schooling,
+    personality: f.personality,
+    maxSpeed: sp.maxSpeed,
+    size: 1,
+    adultLength: sp.adultLength,
+    shelterSeeking: 0.5,
+    roamRadius: 1,
+  });
+}
+
+/** Adds new records and drops departed ones; returns true when anything changed. */
+export function reconcileRoster(world: World, roster: FishRecord[]): boolean {
+  const ids = new Set(roster.map((r) => r.id));
+  const before = world.fish.length;
+  world.fish = world.fish.filter((f) => ids.has(f.id));
+  let changed = world.fish.length !== before;
+  for (const r of roster) {
+    if (!world.fish.some((f) => f.id === r.id)) {
+      addFishRecord(world, r);
+      changed = true;
+    }
+  }
+  return changed;
+}
+
 export function buildWorld(fish: FishRecord[]): World {
   const world = createWorld(undefined, 42);
-  for (const f of fish) {
-    const sp = getSpecies(f.speciesId);
-    spawnFish(world, f.id, f.seed, {
-      speciesId: f.speciesId,
-      schooling: sp.schooling,
-      personality: f.personality,
-      maxSpeed: sp.maxSpeed,
-      size: 1,
-      adultLength: sp.adultLength,
-      shelterSeeking: 0.5,
-      roamRadius: 1,
-    });
-  }
+  for (const f of fish) addFishRecord(world, f);
   return world;
 }
 

@@ -1,6 +1,6 @@
 import { computeGrowth, getSpecies, type FishRecord } from "@aq/domain";
 import { PROTOCOL_VERSION, type Envelope, type FishSnapshot, type ServerMessage } from "@aq/protocol";
-import { buildWorld, dropFood, step, syncGrowthParams, type World } from "@aq/simulation-core";
+import { buildWorld, dropFood, reconcileRoster, step, syncGrowthParams, type World } from "@aq/simulation-core";
 import type { Checkpoint, CheckpointStore } from "./checkpoint";
 import type { Lease, LeaseStore } from "./lease";
 
@@ -20,6 +20,7 @@ export interface RoomOptions {
   checkpointMs?: number;
   leaseTtlMs?: number;
   feedCooldownMs?: number;
+  rosterRefreshTicks?: number;
 }
 
 export class Room {
@@ -34,7 +35,7 @@ export class Room {
   private readonly o: Required<Omit<RoomOptions, "roster" | "leases" | "checkpoints" | "clock" | "roomId" | "workerId">> & RoomOptions;
 
   constructor(options: RoomOptions) {
-    this.o = { tickMs: 100, snapshotEvery: 2, checkpointMs: 60_000, leaseTtlMs: 5_000, feedCooldownMs: 10_000, ...options };
+    this.o = { tickMs: 100, snapshotEvery: 2, checkpointMs: 60_000, leaseTtlMs: 5_000, feedCooldownMs: 10_000, rosterRefreshTicks: 50, ...options };
   }
 
   get active() {
@@ -99,8 +100,22 @@ export class Room {
     }
     step(this.world, this.o.tickMs / 1000);
     if (this.world.tick % 50 === 0) syncGrowthParams(this.world, this.roster, now);
+    if (this.world.tick % this.o.rosterRefreshTicks === 0) await this.refreshRoster();
     if (this.world.tick % this.o.snapshotEvery === 0) this.broadcast({ type: "snapshot", ...this.envelope(), fish: this.fishSnapshots(now), food: this.foodSnapshots() });
     if (now - this.lastCheckpoint >= this.o.checkpointMs) await this.checkpoint();
+  }
+
+  /** Picks up purchases, transfers and removals committed to the database and tells every client. */
+  async refreshRoster(): Promise<void> {
+    if (!this.world) return;
+    const next = await this.o.roster();
+    if (!this.world) return;
+    const before = JSON.stringify(this.roster.map((r) => r.id).sort());
+    if (before === JSON.stringify(next.map((r) => r.id).sort())) return;
+    this.roster = next;
+    reconcileRoster(this.world, next);
+    syncGrowthParams(this.world, next, this.o.clock());
+    this.broadcast({ type: "event", ...this.envelope(), event: { kind: "rosterChanged", entityId: this.o.roomId, payload: { roster: next } } });
   }
 
   async checkpoint(): Promise<void> {

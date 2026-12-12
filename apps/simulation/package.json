@@ -14,6 +14,7 @@
     "@aq/domain": "workspace:*",
     "@aq/protocol": "workspace:*",
     "@aq/simulation-core": "workspace:*",
+    "firebase-admin": "^14.6.0",
     "tsx": "^4.20.0",
     "ws": "^8.18.0"
   },

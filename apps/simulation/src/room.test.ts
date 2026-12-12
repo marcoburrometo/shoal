@@ -24,6 +24,24 @@ const client = () => {
 };
 
 describe("room", () => {
+  it("announces roster changes to connected clients and simulates the new fish", async () => {
+    const clock = { t: T0 };
+    let current = roster.slice(0, 5);
+    const room = new Room({ roomId: "demo", workerId: "A", roster: async () => current, leases: new InMemoryLeaseStore(), checkpoints: new InMemoryCheckpointStore(), clock: () => clock.t, tickMs: 1_000_000, rosterRefreshTicks: 1 });
+    rooms.push(room);
+    const c = client();
+    await room.join(c);
+    current = roster.slice(0, 7);
+    await room.tick();
+    const ev = c.msgs.find((m) => m.type === "event") as any;
+    expect(ev.event.kind).toBe("rosterChanged");
+    expect(ev.event.payload.roster).toHaveLength(7);
+    expect(room.world!.fish).toHaveLength(7);
+    current = roster.slice(0, 6);
+    await room.tick();
+    expect(room.world!.fish).toHaveLength(6);
+  });
+
   it("lets a second worker take over only after the lease expires, with a higher epoch", async () => {
     const clock = { t: T0 };
     const a = mk("A", clock);

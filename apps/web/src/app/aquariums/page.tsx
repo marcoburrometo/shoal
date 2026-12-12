@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { getStore, publicAquarium } from "@/server/store";
+import { market } from "@/server/market";
+import { publicAquarium } from "@/server/store";
 
 export const dynamic = "force-dynamic";
 
-export default function Directory() {
-  const list = [...getStore().aquariums.values()].filter((a) => a.status === "active").map(publicAquarium);
+export default async function Directory() {
+  const list = (await market().listAquariums()).map(publicAquarium);
   return (
     <main className="home" style={{ placeContent: "start center" }}>
       <h1>Acquari</h1>

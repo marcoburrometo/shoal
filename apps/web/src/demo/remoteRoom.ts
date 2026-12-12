@@ -1,5 +1,5 @@
 import { isStale, PROTOCOL_VERSION, type ClientMessage, type FishSnapshot, type ServerMessage } from "@aq/protocol";
-import { buildWorld, syncGrowthParams, type World } from "@aq/simulation-core";
+import { buildWorld, reconcileRoster, syncGrowthParams, type World } from "@aq/simulation-core";
 import type { FishRecord } from "@aq/domain";
 
 export type RoomStatus = "connecting" | "live" | "reconnecting" | "error";
@@ -57,7 +57,17 @@ export class RemoteRoom {
       this.error = m.error;
       return this.onChange();
     }
-    if (m.type === "pong" || m.type === "commandResult" || m.type === "event") return;
+    if (m.type === "pong" || m.type === "commandResult") return;
+    if (m.type === "event") {
+      const roster = (m.event.payload as { roster?: FishRecord[] } | undefined)?.roster;
+      if (m.event.kind === "rosterChanged" && roster && this.world) {
+        this.roster = roster;
+        reconcileRoster(this.world, roster);
+        syncGrowthParams(this.world, roster, this.serverNow());
+        this.onChange();
+      }
+      return;
+    }
     if (m.type === "resync") {
       // Authoritative worker lost its lease: rejoin to get a full snapshot from the new one.
       this.last = null;

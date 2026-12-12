@@ -1,6 +1,6 @@
-import { MarketError, PRODUCTS, createOrder, expireReservations, type ProductType } from "@aq/domain";
+import { MarketError, PRODUCTS, type ProductType } from "@aq/domain";
 import { authenticate } from "@/server/auth";
-import { context } from "@/server/store";
+import { market } from "@/server/market";
 import { stripeClient } from "@/server/stripe";
 
 export async function POST(req: Request) {
@@ -14,12 +14,12 @@ export async function POST(req: Request) {
   if (!body || !key || typeof body.productId !== "string" || !(body.productId in PRODUCTS) || typeof body.speciesId !== "string") {
     return Response.json({ error: "bad_request" }, { status: 400 });
   }
-  const ctx = context();
-  expireReservations(ctx);
+  const m = market();
+  await m.expireReservations();
   let order;
   try {
     // Price, quantity and ownership come from the server catalogue, never from the request.
-    order = createOrder(ctx, {
+    order = await m.placeOrder({
       userId: uid,
       productId: body.productId as ProductType,
       speciesId: body.speciesId,

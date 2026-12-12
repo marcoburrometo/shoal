@@ -1,12 +1,12 @@
 import { notFound, redirect } from "next/navigation";
 import { PHASE_LABEL_IT, computeGrowth, getSpecies } from "@aq/domain";
-import { getStore } from "@/server/store";
+import { market } from "@/server/market";
 
 export const dynamic = "force-dynamic";
 
 export default async function FishPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const f = getStore().fish.get(id);
+  const f = await market().getFish(id);
   if (!f) notFound();
   // Canonical link resolves to the current aquarium; in a collection we show the card without a position.
   if (f.aquariumId) redirect(`/aquariums/${f.aquariumId}?fish=${f.id}`);

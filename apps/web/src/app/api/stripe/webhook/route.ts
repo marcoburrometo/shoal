@@ -1,5 +1,5 @@
-import { MarketError, fulfillLatePayment } from "@aq/domain";
-import { context } from "@/server/store";
+import { MarketError } from "@aq/domain";
+import { market } from "@/server/market";
 import { stripeClient } from "@/server/stripe";
 
 export async function POST(req: Request) {
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
   // Only an actually paid session may assign goods; the success redirect never does.
   if (s.payment_status !== "paid" || !s.metadata?.orderId) return Response.json({ received: true });
   try {
-    fulfillLatePayment(context(), { eventId: event.id, orderId: s.metadata.orderId, amountCents: s.amount_total ?? -1, currency: s.currency ?? "" });
+    await market().fulfillPayment({ eventId: event.id, orderId: s.metadata.orderId, amountCents: s.amount_total ?? -1, currency: s.currency ?? "" });
   } catch (e) {
     if (e instanceof MarketError) return Response.json({ error: e.code }, { status: 422 });
     throw e;

@@ -15,6 +15,7 @@
     "@aq/protocol": "workspace:*",
     "@aq/scene": "workspace:*",
     "@aq/simulation-core": "workspace:*",
+    "firebase": "^13.5.0",
     "firebase-admin": "^14.6.0",
     "next": "^16.0.0",
     "react": "^19.0.0",

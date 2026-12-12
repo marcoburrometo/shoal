@@ -6,6 +6,7 @@ import { PHASE_LABEL_IT, computeGrowth, getSpecies, type FishRecord } from "@aq/
 import { buildWorld, createDemoFish, dropFood, step, syncGrowthParams, type World } from "@aq/simulation-core";
 import { Ambience } from "@/demo/audio";
 import { RemoteRoom } from "@/demo/remoteRoom";
+import { ShopPanel } from "./ShopPanel";
 
 const WS_URL = process.env.NEXT_PUBLIC_SIMULATION_WS_URL;
 
@@ -41,6 +42,7 @@ export function DemoAquarium({ aquariumId }: { aquariumId: string }) {
   const [cinematic, setCinematic] = useState(false);
   const [audioOn, setAudioOn] = useState(false);
   const [rosterOpen, setRosterOpen] = useState(false);
+  const [shopOpen, setShopOpen] = useState(false);
   const [shiftDays, setShiftDays] = useState(0);
   const [, setTickUi] = useState(0);
   const [feedReadyAt, setFeedReadyAt] = useState(0);
@@ -199,6 +201,7 @@ export function DemoAquarium({ aquariumId }: { aquariumId: string }) {
         <button onClick={feed} disabled={Date.now() < feedReadyAt}>Dai da mangiare</button>
         <button onClick={() => document.documentElement.requestFullscreen?.()}>Schermo intero</button>
         <button onClick={() => setRosterOpen((o) => !o)}>Abitanti</button>
+        <button aria-pressed={shopOpen} onClick={() => setShopOpen((o) => !o)}>Acquista</button>
         <label style={{ padding: "0.3rem 0.6rem", display: "flex", gap: "0.5rem", alignItems: "center", borderRadius: 8 }}>
           Anteprima crescita (solo demo locale): +{shiftDays} g
           <input type="range" min={0} max={45} value={shiftDays} disabled={!!WS_URL} onChange={(e) => setShiftDays(Number(e.target.value))} />
@@ -227,6 +230,7 @@ export function DemoAquarium({ aquariumId }: { aquariumId: string }) {
       )}
 
       {roster}
+      {shopOpen && <ShopPanel aquariumId={aquariumId} onClose={() => setShopOpen(false)} />}
 
       {selected && species && growth && (
         <aside className="panel side" aria-label={`Scheda di ${selected.name}`}>
