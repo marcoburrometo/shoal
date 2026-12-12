@@ -39,7 +39,7 @@ export function FishModel({ record, sim, getServerNow, selected, onSelect }: Pro
 
     const speed = Math.hypot(sim.vel.x, sim.vel.y, sim.vel.z);
     if (speed > 0.02) {
-      dir.set(sim.vel.x, sim.vel.y, sim.vel.z).normalize();
+      dir.set(sim.vel.x, sim.vel.y * 0.35, sim.vel.z).normalize();
       tmpQ.setFromUnitVectors(new THREE.Vector3(1, 0, 0), dir);
       group.current.quaternion.slerp(tmpQ, 0.12);
     }
