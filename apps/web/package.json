@@ -15,9 +15,11 @@
     "@aq/protocol": "workspace:*",
     "@aq/scene": "workspace:*",
     "@aq/simulation-core": "workspace:*",
+    "firebase-admin": "^14.6.0",
     "next": "^16.0.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "stripe": "^23.3.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
