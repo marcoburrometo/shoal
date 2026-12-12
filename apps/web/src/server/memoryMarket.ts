@@ -5,6 +5,13 @@ import { context, getStore } from "./store";
 /** Dev-only market over the in-memory store; same interface as the Firestore adapter. */
 export const memoryMarket: Market = {
   listAquariums: async () => [...getStore().aquariums.values()].filter((a) => a.status === "active"),
+  listAquariumsByOwner: async (o) => [...getStore().aquariums.values()].filter((a) => a.ownerId === o),
+  listFishByOwner: async (o) => [...getStore().fish.values()].filter((f) => f.ownerId === o),
+  listFishInAquarium: async (a) => [...getStore().fish.values()].filter((f) => f.aquariumId === a),
+  ensureProfile: async (uid, name) => {
+    const m = getStore().userNames;
+    if (!m.has(uid)) m.set(uid, name);
+  },
   getFish: async (id) => getStore().fish.get(id) ?? null,
   placeOrder: async (i) => createOrder(context(), i),
   fulfillPayment: async (e) => fulfillLatePayment(context(), e),

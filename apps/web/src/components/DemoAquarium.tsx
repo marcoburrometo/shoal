@@ -196,6 +196,7 @@ export function DemoAquarium({ aquariumId }: { aquariumId: string }) {
     <main>
       <div className="toolbar">
         <a href="/" style={{ alignSelf: "center", padding: "0 0.5rem" }}>← Home</a>
+        <a href="/me" style={{ alignSelf: "center", padding: "0 0.5rem" }}>I miei pesci</a>
         <button aria-pressed={audioOn} onClick={toggleAudio}>{audioOn ? "Audio attivo" : "Attiva audio"}</button>
         <button aria-pressed={cinematic} onClick={() => setCinematic((c) => !c)}>Modalità cinematografica</button>
         <button onClick={feed} disabled={Date.now() < feedReadyAt}>Dai da mangiare</button>

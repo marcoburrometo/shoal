@@ -16,9 +16,7 @@
 ## Non completato
 - Test contro l'emulatore Firestore e test delle Rules (`firebase-tools` è installato: `firebase emulators:exec --only firestore`).
 - Prova reale di Auth, Stripe (checkout e webhook), indici composti per la query delle prenotazioni scadute (`status` + `expiresAt` già in `firestore.indexes.json`) e deploy.
-- Scrittura Firestore di `publicProfiles` al primo login (il nome pubblico oggi ricade su "utente").
-- Pagina di gestione vasca (policy ingresso, chiusura, rimozione ospiti, trasferimenti) e rinomina: la logica e le funzioni dell'adapter esistono, mancano endpoint e UI.
-- Scheda in collezione con elenco "i miei pesci".
+- Gestione vasca (policy, chiusura, ospiti, spostamenti), rinomina, profilo pubblico al primo login e pagina `/me` sono implementati e testati solo con store in memoria / Firestore finto, non con Firestore o Auth reali.
 - Arte e audio finali con licenze, ottimizzazione asset, QA dispositivi, soak/load test, alert, backup/ripristino, runbook (M7); M8 dopo i dati beta.
 - Scaling oltre un'istanza richiede routing room->worker.
 

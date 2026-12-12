@@ -147,6 +147,11 @@ class Session {
 
 export interface Market {
   listAquariums(): Promise<Aquarium[]>;
+  listAquariumsByOwner(ownerId: string): Promise<Aquarium[]>;
+  listFishByOwner(ownerId: string): Promise<FishRecord[]>;
+  listFishInAquarium(aquariumId: string): Promise<FishRecord[]>;
+  /** Creates the public profile on first login; never overwrites an existing name. */
+  ensureProfile(uid: string, displayName: string): Promise<void>;
   getFish(id: string): Promise<FishRecord | null>;
   placeOrder(input: { userId: string; productId: ProductType; speciesId: string; variantId?: string; aquariumId?: string; newTankName?: string; idempotencyKey: string }): Promise<Order>;
   fulfillPayment(event: { eventId: string; orderId: string; amountCents: number; currency: string }): Promise<Order>;
@@ -173,6 +178,15 @@ export function createFirestoreMarket(db: Db, clock: () => number = Date.now): M
 
   return {
     listAquariums: async () => (await db.collection("aquariums").where("status", "==", "active").limit(200).get()).docs.map((d) => d.data() as Aquarium),
+    listAquariumsByOwner: async (o) => (await db.collection("aquariums").where("ownerId", "==", o).limit(100).get()).docs.map((d) => d.data() as Aquarium),
+    listFishByOwner: async (o) => (await db.collection("fish").where("ownerId", "==", o).limit(500).get()).docs.map((d) => d.data() as FishRecord),
+    listFishInAquarium: async (a) => (await db.collection("fish").where("aquariumId", "==", a).limit(100).get()).docs.map((d) => d.data() as FishRecord),
+    ensureProfile: (uid, displayName) =>
+      db.runTransaction(async (tx) => {
+        const ref = db.collection("publicProfiles").doc(uid);
+        if ((await tx.get(ref)).exists) return;
+        tx.set(ref, { displayName, createdAt: clock() });
+      }),
     getFish: async (id) => {
       const snap = await db.collection("fish").doc(id).get();
       return snap.exists ? (snap.data() as FishRecord) : null;
