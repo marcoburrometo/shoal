@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@aq/domain": "workspace:*",
+    "@aq/protocol": "workspace:*",
     "@aq/scene": "workspace:*",
     "@aq/simulation-core": "workspace:*",
     "next": "^16.0.0",

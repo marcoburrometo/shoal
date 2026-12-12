@@ -3,9 +3,11 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PHASE_LABEL_IT, computeGrowth, getSpecies, type FishRecord } from "@aq/domain";
-import { dropFood, type World } from "@aq/simulation-core";
+import { buildWorld, createDemoFish, dropFood, step, syncGrowthParams, type World } from "@aq/simulation-core";
 import { Ambience } from "@/demo/audio";
-import { buildWorld, createDemoFish, step, syncGrowthParams } from "@/demo/localSim";
+import { RemoteRoom } from "@/demo/remoteRoom";
+
+const WS_URL = process.env.NEXT_PUBLIC_SIMULATION_WS_URL;
 
 const AquariumScene = dynamic(() => import("@aq/scene").then((m) => m.AquariumScene), { ssr: false });
 
@@ -43,26 +45,45 @@ export function DemoAquarium({ aquariumId }: { aquariumId: string }) {
   const [, setTickUi] = useState(0);
   const [feedReadyAt, setFeedReadyAt] = useState(0);
   const shiftRef = useRef(0);
+  const roomRef = useRef<RemoteRoom | null>(null);
+  const [status, setStatus] = useState<string>(WS_URL ? "connecting" : "local");
   const ambience = useRef<Ambience | null>(null);
 
   shiftRef.current = shiftDays;
-  const getServerNow = useCallback(() => Date.now() + shiftRef.current * DAY, []);
+  const getServerNow = useCallback(() => (roomRef.current ? roomRef.current.serverNow() : Date.now() + shiftRef.current * DAY), []);
 
   useEffect(() => {
+    setWebgl(hasWebGL());
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    ambience.current = new Ambience();
+    const linked = new URLSearchParams(location.search).get("fish");
+    if (WS_URL) {
+      const room = new RemoteRoom(WS_URL, aquariumId, () => {
+        worldRef.current = room.world;
+        setStatus(room.error ?? room.status);
+        if (room.world) {
+          setFish(room.roster);
+          if (linked && room.roster.some((x) => x.id === linked)) setSelectedId((cur) => cur ?? linked);
+          setReady(true);
+        }
+      });
+      roomRef.current = room;
+      room.connect();
+      return () => {
+        room.close();
+        ambience.current?.dispose();
+      };
+    }
     const now = Date.now();
     const f = createDemoFish(now);
     const w = buildWorld(f);
     syncGrowthParams(w, f, now);
     worldRef.current = w;
     setFish(f);
-    setWebgl(hasWebGL());
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-    ambience.current = new Ambience();
-    const linked = new URLSearchParams(location.search).get("fish");
     if (linked && f.some((x) => x.id === linked)) setSelectedId(linked);
     setReady(true);
     return () => ambience.current?.dispose();
-  }, []);
+  }, [aquariumId]);
 
   // Fixed-step loop; paused while the page is hidden.
   useEffect(() => {
@@ -78,7 +99,12 @@ export function DemoAquarium({ aquariumId }: { aquariumId: string }) {
       if (document.hidden) return;
       acc += dt;
       growthAcc += dt;
-      const w = worldRef.current!;
+      const w = worldRef.current;
+      if (!w) return;
+      if (roomRef.current) {
+        roomRef.current.update(dt);
+        acc = 0;
+      }
       while (acc >= TICK) {
         step(w, TICK);
         acc -= TICK;
@@ -117,6 +143,11 @@ export function DemoAquarium({ aquariumId }: { aquariumId: string }) {
   const feed = () => {
     const w = worldRef.current;
     if (!w || Date.now() < feedReadyAt) return;
+    if (roomRef.current) {
+      roomRef.current.feed((Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2);
+      setFeedReadyAt(Date.now() + 10_000);
+      return;
+    }
     for (let i = 0; i < 4; i++) dropFood(w, (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2);
     setFeedReadyAt(Date.now() + 10_000);
   };
@@ -169,10 +200,10 @@ export function DemoAquarium({ aquariumId }: { aquariumId: string }) {
         <button onClick={() => document.documentElement.requestFullscreen?.()}>Schermo intero</button>
         <button onClick={() => setRosterOpen((o) => !o)}>Abitanti</button>
         <label style={{ padding: "0.3rem 0.6rem", display: "flex", gap: "0.5rem", alignItems: "center", borderRadius: 8 }}>
-          Anteprima crescita (solo demo): +{shiftDays} g
-          <input type="range" min={0} max={45} value={shiftDays} onChange={(e) => setShiftDays(Number(e.target.value))} />
+          Anteprima crescita (solo demo locale): +{shiftDays} g
+          <input type="range" min={0} max={45} value={shiftDays} disabled={!!WS_URL} onChange={(e) => setShiftDays(Number(e.target.value))} />
         </label>
-        <span className="badge" style={{ alignSelf: "center", background: "var(--panel)" }}>Simulazione locale provvisoria · asset provvisori</span>
+        <span className="badge" style={{ alignSelf: "center", background: "var(--panel)" }} role="status">{WS_URL ? `Server: ${status}` : "Simulazione locale"} · asset provvisori</span>
       </div>
 
       {webgl && ready ? (

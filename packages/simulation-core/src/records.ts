@@ -1,9 +1,7 @@
-/**
- * PROVISIONAL (M1): the simulation runs locally in the browser, so each visitor
- * sees their own copy. M2 replaces this with the authoritative server protocol
- * (packages/protocol). Do not treat this as multiplayer.
- */
-import { createRng, createWorld, spawnFish, step, type World } from "@aq/simulation-core";
+/** Helpers to build a simulation world from persistent fish records. */
+import { createRng } from "./rng";
+import { createWorld, spawnFish } from "./world";
+import type { World } from "./types";
 import { computeGrowth, getSpecies, type FishRecord, type Personality } from "@aq/domain";
 
 const DAY = 86_400_000;
@@ -15,6 +13,7 @@ function personalityFor(seed: number): Personality {
 
 const NAMES = ["Lampo", "Perla", "Nemo", "Aria", "Corallo", "Bolla", "Ombra", "Zaffiro", "Luna", "Fiocco", "Sole", "Brezza", "Onda", "Riccio", "Mirto", "Nuvola"];
 
+/** Dev/demo roster. Real rosters come from Firestore. */
 export function createDemoFish(now: number): FishRecord[] {
   const plan: Array<[string, number, string]> = [
     ["neon-tetra", 1, "alice"], ["neon-tetra", 5, "alice"], ["neon-tetra", 9, "bruno"], ["neon-tetra", 13, "bruno"], ["neon-tetra", 20, "chiara"], ["neon-tetra", 2, "chiara"],
@@ -72,5 +71,3 @@ export function syncGrowthParams(world: World, fish: FishRecord[], serverNow: nu
     sim.params.roamRadius = g.roamRadius;
   }
 }
-
-export { step };
