@@ -5,11 +5,15 @@ export const DEFAULT_WORLD: WorldConfig = {
   min: { x: -4, y: 0.35, z: -2.2 },
   max: { x: 4, y: 2.8, z: 2.2 },
   obstacles: [
-    { center: { x: 0, y: 0.6, z: 0 }, radius: 0.75 },
-    { center: { x: -2.6, y: 0.4, z: -1.0 }, radius: 0.5 },
+    { center: { x: -3.2, y: 0.2, z: -1.55 }, radius: 0.38 },
+    { center: { x: -2.55, y: 0.2, z: -0.95 }, radius: 0.34 },
+    { center: { x: -1.9, y: 0.2, z: -1.65 }, radius: 0.38 },
+    { center: { x: 1.95, y: 0.2, z: -1.6 }, radius: 0.36 },
+    { center: { x: 2.65, y: 0.2, z: -0.95 }, radius: 0.34 },
+    { center: { x: 3.3, y: 0.2, z: -1.65 }, radius: 0.38 },
   ],
   shelter: { x: 0.2, y: 0.55, z: -0.9 },
-  maxAccel: 2.5,
+  maxAccel: 0.7,
 };
 
 export function createWorld(config: WorldConfig = DEFAULT_WORLD, seed = 1): World {

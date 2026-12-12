@@ -24,6 +24,23 @@ describe("simulation", () => {
     expect(run(60).fish.map((f) => f.pos)).toEqual(run(60).fish.map((f) => f.pos));
   });
 
+  it("uses level, forward-biased waypoints for exploratory swimming", () => {
+    const w = createWorld(DEFAULT_WORLD, 11);
+    const f = spawnFish(w, "explorer", 123, {
+      ...params,
+      schooling: false,
+      personality: { curiosity: 1, sociability: 0, shyness: 0, activity: 1 },
+      shelterSeeking: 0,
+    });
+    f.pos = { x: 0, y: 1.4, z: 0 };
+    f.vel = { x: 1, y: 0, z: 0 };
+    f.nextDecisionAt = 0;
+    step(w, 0.1);
+
+    expect(f.target.x).toBeGreaterThan(0);
+    expect(Math.abs(f.target.y - 1.4)).toBeLessThanOrEqual(0.25);
+  });
+
   it("keeps fish within bounds, outside obstacles and under the speed cap", () => {
     const w = createWorld(DEFAULT_WORLD, 3);
     for (let i = 0; i < 25; i++) spawnFish(w, `f${i}`, i, params);

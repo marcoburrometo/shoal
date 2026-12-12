@@ -207,7 +207,7 @@ export function DemoAquarium({ aquariumId }: { aquariumId: string }) {
           Anteprima crescita (solo demo locale): +{shiftDays} g
           <input type="range" min={0} max={45} value={shiftDays} disabled={!!WS_URL} onChange={(e) => setShiftDays(Number(e.target.value))} />
         </label>
-        <span className="badge" style={{ alignSelf: "center", background: "var(--panel)" }} role="status">{WS_URL ? `Server: ${status}` : "Simulazione locale"} · asset provvisori</span>
+        <span className="badge" style={{ alignSelf: "center", background: "var(--panel)" }} role="status">{WS_URL ? `Server: ${status}` : "Simulazione locale"}</span>
       </div>
 
       {webgl && ready ? (

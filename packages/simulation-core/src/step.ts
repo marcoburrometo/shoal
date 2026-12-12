@@ -49,19 +49,22 @@ function decide(world: World, fish: SimFish): void {
     }
   }
   fish.activity = best;
-  fish.nextDecisionAt = world.time + 1 + rnd() * 2;
+  fish.nextDecisionAt = world.time + 4 + rnd() * 3;
 
   if (best === "explore") {
     const { min, max } = world.config;
     const r = clamp(p.roamRadius, 0.2, 1);
-    const cx = (min.x + max.x) / 2;
-    const cz = (min.z + max.z) / 2;
+    const horizontalSpeed = Math.hypot(fish.vel.x, fish.vel.z);
+    const heading = horizontalSpeed > 0.08
+      ? Math.atan2(fish.vel.z, fish.vel.x)
+      : rnd() * Math.PI * 2;
+    const headingWithTurn = heading + (rnd() - 0.5) * 1.1;
+    const distance = 1.1 + rnd() * (1.4 + r * 1.2);
     fish.target = {
-      x: clamp(fish.pos.x + (rnd() - 0.5) * 4 * r, min.x + 0.3, max.x - 0.3),
-      y: min.y + 0.3 + rnd() * (max.y - min.y - 0.6),
-      z: clamp(fish.pos.z + (rnd() - 0.5) * 2.5 * r + (cz - fish.pos.z) * 0.1, min.z + 0.3, max.z - 0.3),
+      x: clamp(fish.pos.x + Math.cos(headingWithTurn) * distance, min.x + 0.3, max.x - 0.3),
+      y: clamp(fish.pos.y + (rnd() - 0.5) * 0.5, min.y + 0.3, max.y - 0.3),
+      z: clamp(fish.pos.z + Math.sin(headingWithTurn) * distance, min.z + 0.3, max.z - 0.3),
     };
-    void cx;
   }
 }
 

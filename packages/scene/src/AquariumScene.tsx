@@ -73,10 +73,15 @@ export function AquariumScene(props: AquariumSceneProps) {
 
   return (
     <Canvas
-      camera={{ position: [0, 1.8, 7], fov: 50 }}
+      camera={{ position: [0, 1.8, 6], fov: 48 }}
       dpr={[1, 1.75]}
+      shadows
+      gl={{ antialias: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         glRef.current = gl.domElement;
+        gl.toneMapping = THREE.ACESFilmicToneMapping;
+        gl.toneMappingExposure = 1.05;
+        gl.outputColorSpace = THREE.SRGBColorSpace;
       }}
       onPointerMissed={() => onSelect(null)}
     >
