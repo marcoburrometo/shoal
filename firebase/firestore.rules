@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Deny by default. Orders, entitlements, leases and counters are written only by the backend (Admin SDK).
+    match /{document=**} { allow read, write: if false; }
+
+    match /publicProfiles/{uid} { allow read: if true; }
+    match /species/{id} { allow read: if true; }
+    match /aquariums/{id} {
+      allow read: if true;
+      match /decorations/{d} { allow read: if true; }
+      match /events/{e} { allow read: if true; }
+    }
+    match /fish/{id} { allow read: if true; }
+  }
+}

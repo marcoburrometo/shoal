@@ -1,0 +1,10 @@
+{
+  "name": "@aq/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": { "@aq/domain": "workspace:*" },
+  "scripts": { "typecheck": "tsc -p .", "test": "vitest run --passWithNoTests", "lint": "tsc -p ." }
+}

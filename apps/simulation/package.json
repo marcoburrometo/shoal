@@ -1,0 +1,25 @@
+{
+  "name": "@aq/simulation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc -p .",
+    "lint": "tsc -p .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@aq/domain": "workspace:*",
+    "@aq/protocol": "workspace:*",
+    "@aq/simulation-core": "workspace:*",
+    "firebase-admin": "^14.6.0",
+    "tsx": "^4.20.0",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/ws": "^8.5.0"
+  }
+}
